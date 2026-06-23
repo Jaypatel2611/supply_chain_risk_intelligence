@@ -1,0 +1,41 @@
+{
+  "name": "SCRIP — Weekly Executive Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1, "triggerAtDay": [1], "triggerAtHour": 8 }]
+        }
+      },
+      "id": "weekly-cron",
+      "name": "Monday 8AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.NODE_SERVER_URL }}/api/internal/reports/generate-all",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Secret", "value": "={{ $env.INTERNAL_SECRET }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-reports",
+      "name": "Generate Reports for All Orgs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Monday 8AM": { "main": [[{ "node": "Generate Reports for All Orgs", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "meta": {},
+  "pinData": {}
+}

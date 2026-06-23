@@ -1,0 +1,91 @@
+{
+  "name": "SCRIP — News Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 4 }]
+        }
+      },
+      "id": "cron-trigger",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "supply chain India flood strike disruption logistics" },
+            { "name": "language", "value": "en" },
+            { "name": "sortBy", "value": "publishedAt" },
+            { "name": "pageSize", "value": "20" },
+            { "name": "apiKey", "value": "={{ $env.NEWSAPI_KEY }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-newsapi",
+      "name": "Fetch from NewsAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const articles = $input.item.json.articles || [];\n\nreturn articles\n  .filter(a => a.title && a.url)\n  .map(a => ({\n    json: {\n      url: a.url,\n      title: a.title,\n      content: a.description || a.content || '',\n      source: a.source?.name || 'Unknown',\n      publishedAt: a.publishedAt\n    }\n  }));"
+      },
+      "id": "transform-articles",
+      "name": "Transform Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const articles = $input.all().map(item => item.json);\nreturn [{ json: { articles } }];"
+      },
+      "id": "batch-articles",
+      "name": "Batch Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.NODE_SERVER_URL }}/api/internal/articles/batch",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Internal-Secret", "value": "={{ $env.INTERNAL_SECRET }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "body": "={{ JSON.stringify($input.item.json) }}",
+        "options": {}
+      },
+      "id": "post-to-scrip",
+      "name": "POST to SCRIP Server",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1120, 300]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": { "main": [[{ "node": "Fetch from NewsAPI", "type": "main", "index": 0 }]] },
+    "Fetch from NewsAPI": { "main": [[{ "node": "Transform Articles", "type": "main", "index": 0 }]] },
+    "Transform Articles": { "main": [[{ "node": "Batch Articles", "type": "main", "index": 0 }]] },
+    "Batch Articles": { "main": [[{ "node": "POST to SCRIP Server", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "meta": { "templateCredsSetupCompleted": true },
+  "pinData": {}
+}
