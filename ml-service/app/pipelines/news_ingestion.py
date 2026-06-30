@@ -2,15 +2,21 @@ from app.services.event_registry_service import (fetch_latest_news)
 from app.database import (news_articles)
 import hashlib
 from datetime import datetime, timezone
+from pymongo import UpdateOne
 
 
 async def ingest_news():
-
     articles = await fetch_latest_news()
+    if not articles:
+        print("No articles fetched.")
+        return
 
-    inserted = 0
+    operations = []
 
     for article in articles:
+
+        url_hash = hashlib.sha256(article.get("url", "").encode()).hexdigest()
+        published_dt = datetime.fromisoformat(article["dateTime"].replace("Z", "+00:00"))
 
         document = {
     # ==================================================
@@ -37,9 +43,15 @@ async def ingest_news():
             # Dates
             # ==================================================
             "publishedAt":
-                datetime.fromisoformat(
-                    article["dateTime"].replace("Z", "+00:00")
-                ),
+                published_dt,
+            "publishedDate":
+                published_dt.strftime("%Y-%m-%d"),
+            "publishedYear":
+                published_dt.year,
+            "publishedMonth":
+                published_dt.month,
+            "publishedDay":
+                published_dt.day,
             "ingestedAt":
                 datetime.now(timezone.utc),
             "processedAt":
@@ -103,21 +115,21 @@ async def ingest_news():
             }
         }
 
-        # ==============================================
-        # Check if article already exists
-        # ==============================================
+        # Create an upsert operation: If urlHash exists, do nothing ($setOnInsert). 
+        # If it doesn't exist, insert the document.
 
-        existing = await news_articles.find_one({
-            "urlHash": document["urlHash"]
-        })
+        operations.append(
+            UpdateOne(
+                {"urlHash": url_hash}, 
+                {"$setOnInsert": document}, 
+                upsert=True
+            )
+        )
 
-        if existing:
-            continue
-        # ==============================================
-        # Insert article
-        # ==============================================
-        await news_articles.insert_one(document)
 
-        inserted += 1
-
-    print(f"Inserted {inserted} articles")
+    # Execute all operations in a single database trip
+    if operations:
+        result = await news_articles.bulk_write(operations, ordered=False)
+        print(f"✅ Processed {len(articles)} articles. Inserted {result.upserted_count} new articles.")
+    else:
+        print("No operations to execute.")
