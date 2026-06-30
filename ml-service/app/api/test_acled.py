@@ -1,15 +1,20 @@
 import requests
+from dotenv import load_dotenv
 
-url = "https://acleddata.com/oauth/token"
+load_dotenv()
+
+ACLED_URL = os.getenv("ACLED_URL")
+ACLED_USERNAME = os.getenv("ACLED_USERNAME")
+ACLED_PASSWORD = os.getenv("ACLED_PASSWORD")
 
 payload = {
-    "username": "24002171410028@mail.ljku.edu.in",
-    "password": "Dhrupadidi5711@",
+    "username": ACLED_USERNAME,
+    "password": ACLED_PASSWORD,
     "grant_type": "password",
     "client_id": "acled",
     "scope": "authenticated"
 }
 
-response = requests.post(url, data=payload)
+response = requests.post(ACLED_URL, data=payload)
 
 print(response.json())

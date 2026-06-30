@@ -1,7 +1,10 @@
 import requests
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 
-APP_NAME = "ljku-supply-chain-risk-intelligenceiY6OUI1f"
+load_dotenv()
+
+RELIEF_WEB_APP_NAME = os.getenv("RELIEF_WEB_APP_NAME")
 
 today = datetime.utcnow()
 month_ago = today - timedelta(days=30)
@@ -18,7 +21,7 @@ payload = {
     "preset": "latest"
 }
 
-url = f"https://api.reliefweb.int/v2/reports?appname={APP_NAME}"
+url = f"https://api.reliefweb.int/v2/reports?appname={RELIEF_WEB_APP_NAME}"
 
 response = requests.post(
     url,

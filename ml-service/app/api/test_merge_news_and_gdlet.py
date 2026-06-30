@@ -11,7 +11,7 @@ from eventregistry import EventRegistry, QueryArticlesIter, QueryItems
 
 load_dotenv()
 
-NEWS_API_KEY = os.getenv("NEWS_API_KEY")
+EVENT_REGISTRY_API = os.getenv("EVENT_REGISTRY_API")
 GOOGLE_CLOUD_PROJECT = os.getenv("GOOGLE_CLOUD_PROJECT")
 
 # ---------------------------------------------------
@@ -28,7 +28,7 @@ print("=" * 70)
 print("Fetching latest Event Registry articles...")
 print("=" * 70)
 
-er = EventRegistry(apiKey=NEWS_API_KEY)
+er = EventRegistry(apiKey=EVENT_REGISTRY_API)
 
 keywords = QueryItems.OR([
     "supply chain",

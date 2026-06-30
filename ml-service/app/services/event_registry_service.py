@@ -8,7 +8,7 @@ env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(env_path)
 
 er = EventRegistry(
-    apiKey=os.getenv("NEWS_API_KEY")
+    apiKey=os.getenv("EVENT_REGISTRY_API")
 )
 
 async def fetch_latest_news():
