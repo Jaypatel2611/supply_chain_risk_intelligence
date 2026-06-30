@@ -1,0 +1,23 @@
+For your risk type classifier, filter these CAMEO event codes:
+
+Natural Disaster:
+080 = Environmental and health conditions
+0831 = Provide flood relief
+1831 = Natural disaster (general)
+
+Geopolitical:
+14 = Protest, demand, rally
+15 = Exhibit military posture
+19 = Fight
+
+Labor Strikes:
+1431 = Conduct strike or boycott
+1432 = Conduct hunger strike
+
+Regulatory/Sanctions:
+163 = Impose embargo, boycott, or sanctions
+1631 = Impose embargo
+
+Logistics:
+056 = Express intent to engage in economic cooperation
+172 = Impose blockade
