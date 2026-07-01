@@ -1,7 +1,13 @@
+import sys
+from pathlib import Path
+
+# Ensure `app` is importable whether this file is run directly with
+# `python test_normalizer.py` or via `pytest` from any working directory.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.database import db
 import asyncio
 from pymongo import ASCENDING, DESCENDING
 from pymongo.errors import OperationFailure
-from app.database import db
 
 async def setup_database():
     collection_name = "news_articles"
@@ -10,6 +16,7 @@ async def setup_database():
     # Create Collection
     # =====================================================
     existing = await db.list_collection_names()
+
     if collection_name not in existing:
         await db.create_collection(collection_name)
         print(f"✅ Created collection: {collection_name}")
@@ -99,11 +106,26 @@ async def setup_database():
             "kwargs": {"name": "location_search"}
         },
         {
-            "keys": [
-                ("entities.locations.text", ASCENDING),
-                ("publishedAt", DESCENDING)
-            ],
+            "keys": [("entities.locations.text", ASCENDING), ("publishedAt", DESCENDING)],
             "kwargs": {"name": "location_timeline"}
+        },
+        # Rule Filter Score
+        {
+            "keys": [("ruleFilter.version", ASCENDING)],
+            "kwargs": {"name": "rule_filter_version"}
+        },
+        {
+            "keys": [("ruleFilter.score", DESCENDING)],
+            "kwargs": {"name": "rule_filter_score"}
+        },
+        {
+            "keys": [("ruleFilter.filteredOutReason", ASCENDING)],
+            "kwargs": {"name": "filtered_out_reason"}
+        },
+        # Critical Events
+        {
+            "keys": [("ruleFilter.isCritical", ASCENDING)],
+            "kwargs": {"name": "critical_events"}
         },
         # Organizations
         {
@@ -134,10 +156,15 @@ async def setup_database():
 
     for index in indexes:
         try:
-            await collection.create_index(index["keys"], **index["kwargs"])
+            await collection.create_index(
+                index["keys"],
+                **index["kwargs"]
+            )
         except OperationFailure as e:
-            # This catches errors where an index exists but has different options
-            print(f"⚠ Index warning for '{index['kwargs'].get('name')}': {e.details.get('errmsg')}")
+            print(
+                f"⚠ Index warning for '{index['kwargs'].get('name')}': "
+                f"{e.details.get('errmsg')}"
+            )
 
     print("✅ Indexes Verified")
 
@@ -196,6 +223,25 @@ async def setup_database():
                 "processedAt": {
                     "bsonType": ["date", "null"],
                     "description": "When the ML pipeline finished processing this article"
+                },
+                "ruleFilter": {
+                    "bsonType": "object",
+                    "properties": {
+                        "version": {"bsonType": "string"},
+                        "score": {"bsonType": "int"},
+                        "matched": {"bsonType": "array"},
+                        "isCritical": {"bsonType": "bool"},
+                        "filteredOutReason": {
+                            "bsonType": ["string", "null"]
+                        },
+                    },
+                },
+                "nlpNormalization": {
+                    "bsonType": "object",
+                    "properties": {
+                        "method": {"bsonType": "string"},
+                        "lemmatizedText": {"bsonType": "string"},
+                    },
                 },
                 "classification": {
                     "bsonType": "object",
