@@ -1,3 +1,4 @@
+from app.database import client
 from fastapi import APIRouter
 from app.models import get_model_status
 

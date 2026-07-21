@@ -1,12 +1,13 @@
 import requests
 import json
+from dotenv import load_dotenv
+
+load_dotenv()
+
+GDACS_URL = os.getenv("GDACS_URL")
 
 event_type = "DR"
 event_id = 1018431
-
-url = (
-    "https://www.gdacs.org/gdacsapi/api/Events/geteventdata"
-)
 
 params = {
     "eventtype": event_type,
@@ -14,7 +15,7 @@ params = {
 }
 
 response = requests.get(
-    url,
+    GDACS_URL,
     params=params
 )
 

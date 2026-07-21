@@ -196,6 +196,10 @@ async def setup_database():
                     "bsonType": "string",
                     "description": "must be a string and is required - Name of the publication"
                 },
+                "source_api": {"type": "string", "enum": ["event_registry", "gdelt", "gdacs", "acled", "opensky", "aisstream", "reliefweb"]},
+                "source_type": {"type": "string", "enum": ["news", "disaster", "conflict", "aviation", "maritime", "humanitarian"]},
+                "created_at": {"bsonType": "date"},
+                "updated_at": {"bsonType": "date"},
                 "publishedAt": {
                     "bsonType": "date",
                     "description": "must be a date and is required - Exact publishing timestamp"

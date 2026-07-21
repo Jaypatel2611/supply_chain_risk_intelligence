@@ -47,34 +47,44 @@
 # app.include_router(news_pipeline.router, prefix="/pipeline", tags=["pipeline"])
 
 
-from fastapi import FastAPI
-from app.database import client
-
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+
 from app.database import client
+from app.api.health import router as health_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
     try:
         await client.admin.command("ping")
         print("MongoDB Connected")
-
     except Exception as e:
-        print(e)
+        print(f"MongoDB Connection Failed: {e}")
 
     yield
 
-    client.close()
-    print("MongoDB Closed")
+    if client:
+        client.close()
+        print("MongoDB Closed")
 
 
 app = FastAPI(
+    title="SCRIP ML Service",
     lifespan=lifespan
 )
 
+# Register routes
+app.include_router(
+    health_router,
+    prefix="/api/v1",
+    tags=["Health"]
+)
+
+
 @app.get("/")
 async def root():
-    return {"status": "running"}
+    return {
+        "status": "running"
+    }
