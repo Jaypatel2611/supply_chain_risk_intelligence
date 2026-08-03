@@ -50,6 +50,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from app.routers import models
 
 from app.database import client
 from app.api.health import router as health_router
@@ -82,9 +83,15 @@ app.include_router(
     tags=["Health"]
 )
 
+app.include_router(
+    models.router, 
+    prefix="/api/v1", 
+    tags=["models"]
+)
 
 @app.get("/")
 async def root():
     return {
         "status": "running"
     }
+
