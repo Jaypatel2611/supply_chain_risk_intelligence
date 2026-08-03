@@ -89,6 +89,12 @@ app.include_router(
     tags=["models"]
 )
 
+app.include_router(
+    models.router, 
+    prefix="/api/v1", 
+    tags=["nlp"]
+)
+
 @app.get("/")
 async def root():
     return {
