@@ -9,5 +9,7 @@ router.use(authMiddleware);
 router.get('/', eventController.getEvents);
 router.post('/', eventController.createEvent);
 router.get('/:id', eventController.getEventById);
+// Add this line where your other event routes are defined
+router.get('/:id/explain', eventController.getEventExplanation);
 
 module.exports = router;

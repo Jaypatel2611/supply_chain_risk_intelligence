@@ -104,3 +104,25 @@ exports.createEvent = async (req, res) => {
     return sendError(res, 'InternalServerError', 'Failed to create event', 500);
   }
 };
+
+// GET /api/v1/events/:id/explain
+exports.getEventExplanation = async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id);
+    if (!event) {
+      return res.status(404).json({ success: false, error: 'Event not found' });
+    }
+
+    // Extract the specific explanation fields (assuming the ML pipeline saves these to the DB)
+    const explanation = {
+      confidence: event.confidence || null, 
+      matched_keywords: event.matched_keywords || [],
+      matched_entities: event.matched_entities || [],
+      source_system: event.source_system || 'unknown' // e.g., 'DistilBERT' or 'rule-based'
+    };
+
+    res.status(200).json({ success: true, data: explanation });
+  } catch (error) {
+    res.status(400).json({ success: false, error: 'Invalid ID format' });
+  }
+};

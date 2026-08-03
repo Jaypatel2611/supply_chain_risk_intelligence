@@ -25,6 +25,9 @@ app.use('/api/v1/alerts', require('./routes/alerts'));
 // Risk Score Routes (NEW)
 app.use('/api/v1/risk-scores', require('./routes/riskScores'));
 
+// ... existing route mounts ...
+app.use('/api/v1/suppliers', require('./routes/suppliers'));
+
 // Example Protected Route to test authMiddleware
 app.get('/api/v1/protected-test', authMiddleware, (req, res) => {
   res.json({
@@ -35,6 +38,13 @@ app.get('/api/v1/protected-test', authMiddleware, (req, res) => {
     },
     timestamp: new Date().toISOString()
   });
+});
+const cron = require('node-cron');
+const { runRiskPipeline } = require('./services/pipelineService');
+
+// Run the pipeline every 4 hours
+cron.schedule('0 */4 * * *', () => {
+  runRiskPipeline();
 });
 
 module.exports = app;
