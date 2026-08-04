@@ -28,6 +28,22 @@ app.use('/api/v1/risk-scores', require('./routes/riskScores'));
 // ... existing route mounts ...
 app.use('/api/v1/suppliers', require('./routes/suppliers'));
 
+const authRoutes = require('./routes/auth.routes');
+app.use('/api/v1/auth', authRoutes); // This mounts all your login/register endpoints under /api/auth
+
+// 1. Import your new analytics and search routes (adjust the path if you saved it elsewhere)
+const analyticsSearchRoutes = require('./routes/analyticsSearch.routes');
+
+// 2. Mount them onto your app (this will make them accessible at /api/search and /api/dashboard/analytics)
+app.use('/api/v1', analyticsSearchRoutes);
+
+const metadataRoutes = require('./routes/metadata.routes');
+app.use('/api/v1', metadataRoutes);
+
+const exportRoutes = require('./routes/export.routes');
+app.use('/api/v1', exportRoutes);
+
+
 // Example Protected Route to test authMiddleware
 app.get('/api/v1/protected-test', authMiddleware, (req, res) => {
   res.json({
@@ -39,12 +55,12 @@ app.get('/api/v1/protected-test', authMiddleware, (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
-const cron = require('node-cron');
-const { runRiskPipeline } = require('./services/pipelineService');
+// const cron = require('node-cron');
+// const { runRiskPipeline } = require('./services/pipelineService');
 
 // Run the pipeline every 4 hours
-cron.schedule('0 */4 * * *', () => {
-  runRiskPipeline();
-});
+// cron.schedule('0 */4 * * *', () => {
+//   runRiskPipeline();
+// });
 
 module.exports = app;
