@@ -48,13 +48,11 @@
 
 
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from app.routers import models
-
 from app.database import client
 from app.api.health import router as health_router
-
+from app.models import load_all_models
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -63,6 +61,8 @@ async def lifespan(app: FastAPI):
         print("MongoDB Connected")
     except Exception as e:
         print(f"MongoDB Connection Failed: {e}")
+
+    load_all_models()  # ADD THIS — loads spaCy + sentence-transformer once
 
     yield
 
@@ -76,28 +76,9 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Register routes
-app.include_router(
-    health_router,
-    prefix="/api/v1",
-    tags=["Health"]
-)
-
-app.include_router(
-    models.router, 
-    prefix="/api/v1", 
-    tags=["models"]
-)
-
-app.include_router(
-    models.router, 
-    prefix="/api/v1", 
-    tags=["nlp"]
-)
+app.include_router(health_router, prefix="/api/v1", tags=["Health"])
+app.include_router(models.router, tags=["ml"])
 
 @app.get("/")
 async def root():
-    return {
-        "status": "running"
-    }
-
+    return {"status": "running"}
